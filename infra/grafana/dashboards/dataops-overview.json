@@ -1,0 +1,125 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "dataops_db_cpu_percent",
+          "legendFormat": "{{db}} CPU"
+        },
+        {
+          "expr": "dataops_db_memory_percent",
+          "legendFormat": "{{db}} Memory"
+        }
+      ],
+      "title": "CPU y memoria por motor",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "dataops_alerts_total",
+          "legendFormat": "{{severity}}"
+        }
+      ],
+      "title": "Alertas generadas",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "dataops_cache_events_total",
+          "legendFormat": "{{event}}"
+        }
+      ],
+      "title": "Redis cache hit/miss",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "Prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "dataops_db_deadlocks",
+          "legendFormat": "{{db}} deadlocks"
+        },
+        {
+          "expr": "dataops_db_locks",
+          "legendFormat": "{{db}} locks"
+        }
+      ],
+      "title": "Locks y deadlocks",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 40,
+  "tags": ["dataops", "database", "university"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "DataOps Control Center Overview",
+  "uid": "dataops-overview",
+  "version": 1,
+  "weekStart": ""
+}
