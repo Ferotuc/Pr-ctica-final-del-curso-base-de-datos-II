@@ -24,6 +24,7 @@ export function Dashboard() {
   const [alerts, setAlerts] = useState<AlertLog[]>([]);
   const [kpis, setKpis] = useState<Kpis | null>(null);
   const [busy, setBusy] = useState(false);
+  const [formMessage, setFormMessage] = useState('');
   const [connectionForm, setConnectionForm] = useState({
     name: 'Oracle Fernando',
     engine: 'Oracle',
@@ -64,11 +65,17 @@ export function Dashboard() {
   }
 
   async function createConnection() {
-    await runAction(() => api('/connections', {
-      method: 'POST',
-      body: JSON.stringify(connectionForm)
-    }));
-    setConnectionForm((current) => ({ ...current, password: '' }));
+    setFormMessage('');
+    try {
+      await runAction(() => api('/connections', {
+        method: 'POST',
+        body: JSON.stringify(connectionForm)
+      }));
+      setConnectionForm((current) => ({ ...current, password: '' }));
+      setFormMessage('Motor registrado. Revisa la lista de motores registrados y presiona Probar.');
+    } catch (error) {
+      setFormMessage('No se pudo conectar. Verifica motor, host, puerto, base, usuario, contrasena y que el servicio este encendido.');
+    }
   }
 
   async function testConnection(id: number) {
@@ -168,18 +175,40 @@ export function Dashboard() {
           <div className="panel">
             <h2>Registrar motor real</h2>
             <div className="connection-form">
-              <input value={connectionForm.name} onChange={(event) => setConnectionForm({ ...connectionForm, name: event.target.value })} placeholder="Alias" />
-              <select value={connectionForm.engine} onChange={(event) => setConnectionForm({ ...connectionForm, engine: event.target.value })}>
-                <option>PostgreSQL</option>
-                <option>Oracle</option>
-                <option>SQL Server</option>
-              </select>
-              <input value={connectionForm.host} onChange={(event) => setConnectionForm({ ...connectionForm, host: event.target.value })} placeholder="Host" />
-              <input type="number" value={connectionForm.port} onChange={(event) => setConnectionForm({ ...connectionForm, port: Number(event.target.value) })} placeholder="Puerto" />
-              <input value={connectionForm.database_name} onChange={(event) => setConnectionForm({ ...connectionForm, database_name: event.target.value })} placeholder="Base/Servicio" />
-              <input value={connectionForm.user_name} onChange={(event) => setConnectionForm({ ...connectionForm, user_name: event.target.value })} placeholder="Usuario" />
-              <input type="password" value={connectionForm.password} onChange={(event) => setConnectionForm({ ...connectionForm, password: event.target.value })} placeholder="Contrasena" />
+              <label>
+                <span>Alias</span>
+                <input value={connectionForm.name} onChange={(event) => setConnectionForm({ ...connectionForm, name: event.target.value })} placeholder="SQL Server AgenciaVuelos" />
+              </label>
+              <label>
+                <span>Motor</span>
+                <select value={connectionForm.engine} onChange={(event) => setConnectionForm({ ...connectionForm, engine: event.target.value })}>
+                  <option>PostgreSQL</option>
+                  <option>Oracle</option>
+                  <option>SQL Server</option>
+                </select>
+              </label>
+              <label>
+                <span>Host</span>
+                <input value={connectionForm.host} onChange={(event) => setConnectionForm({ ...connectionForm, host: event.target.value })} placeholder="host.docker.internal" />
+              </label>
+              <label>
+                <span>Puerto</span>
+                <input type="number" value={connectionForm.port} onChange={(event) => setConnectionForm({ ...connectionForm, port: Number(event.target.value) })} placeholder="1433" />
+              </label>
+              <label>
+                <span>Base/Servicio</span>
+                <input value={connectionForm.database_name} onChange={(event) => setConnectionForm({ ...connectionForm, database_name: event.target.value })} placeholder="AgenciaVuelos" />
+              </label>
+              <label>
+                <span>Usuario</span>
+                <input value={connectionForm.user_name} onChange={(event) => setConnectionForm({ ...connectionForm, user_name: event.target.value })} placeholder="dataops_user" />
+              </label>
+              <label>
+                <span>Contrasena</span>
+                <input type="password" value={connectionForm.password} onChange={(event) => setConnectionForm({ ...connectionForm, password: event.target.value })} placeholder="DataOps123!" />
+              </label>
               <button onClick={createConnection} disabled={busy || !connectionForm.password}>Guardar y probar</button>
+              {formMessage && <p className="form-message">{formMessage}</p>}
             </div>
           </div>
 
