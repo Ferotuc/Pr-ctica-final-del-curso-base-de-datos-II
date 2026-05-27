@@ -59,6 +59,7 @@ docker compose up --build
 - [Informe tecnico PDF](docs/DataOps-Control-Center-Informe-Tecnico.pdf)
 - [Guia de instalacion](docs/guia-instalacion.md)
 - [Guia de defensa oral](docs/guia-defensa-oral.md)
+- [Evidencia de pruebas](docs/evidencia-pruebas.md)
 - [Backlog tecnico](docs/backlog-tecnico.md)
 - [Conectar Oracle y SQL Server reales](docs/conectar-oracle-sqlserver.md)
 - [Power BI](infra/powerbi/dataops_dashboard_spec.md)
