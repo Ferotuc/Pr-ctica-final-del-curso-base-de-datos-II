@@ -34,13 +34,18 @@ export type QueryLog = {
 
 export type Backup = {
   id: number;
+  db_id: number;
   backup_type: string;
   status: string;
   size_mb: number;
   duration_seconds: number;
   restore_point: string;
+  local_path: string;
   remote_url?: string;
   sha256: string;
+  parent_backup_id?: number;
+  rpo_minutes: number;
+  rto_minutes: number;
   sla_met: boolean;
   created_at: string;
 };

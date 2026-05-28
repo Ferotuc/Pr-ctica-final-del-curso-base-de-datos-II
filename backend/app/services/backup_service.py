@@ -4,6 +4,9 @@ import json
 import os
 import subprocess
 import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 import boto3
 from sqlalchemy.orm import Session
@@ -107,6 +110,35 @@ def upload_to_s3(db: Session, backup_id: int) -> BackupHistory | None:
     backup = db.get(BackupHistory, backup_id)
     if not backup:
         return None
+    if settings.supabase_url and settings.supabase_service_role_key and settings.supabase_bucket:
+        object_key = f"dataops/{os.path.basename(backup.local_path)}"
+        encoded_key = quote(object_key, safe="/")
+        base_url = settings.supabase_url.rstrip("/")
+        upload_url = f"{base_url}/storage/v1/object/{settings.supabase_bucket}/{encoded_key}"
+        with open(backup.local_path, "rb") as file:
+            request = Request(
+                upload_url,
+                data=file.read(),
+                method="POST",
+                headers={
+                    "apikey": settings.supabase_service_role_key,
+                    "Authorization": f"Bearer {settings.supabase_service_role_key}",
+                    "Content-Type": "application/octet-stream",
+                    "x-upsert": "true",
+                },
+            )
+        try:
+            with urlopen(request, timeout=30):
+                pass
+            backup.remote_url = f"supabase://{settings.supabase_bucket}/{object_key}"
+            db.commit()
+            db.refresh(backup)
+            return backup
+        except (HTTPError, URLError, TimeoutError) as exc:
+            backup.remote_url = f"supabase-upload-error://{type(exc).__name__}"
+            db.commit()
+            db.refresh(backup)
+            return backup
     if not settings.s3_bucket or not settings.aws_access_key_id:
         backup.remote_url = f"local-s3-disabled://{os.path.basename(backup.local_path)}"
         db.commit()

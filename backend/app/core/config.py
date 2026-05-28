@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     s3_bucket: str = ""
     backup_dir: str = "/app/backups"
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_bucket: str = ""
 
     smtp_host: str = ""
     smtp_port: int = 587
